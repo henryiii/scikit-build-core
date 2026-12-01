@@ -497,7 +497,16 @@ def test_malformed_cmake_table(tmp_path: Path, malformed: str, with_decl: bool):
     pyproject_toml = write_pyproject(tmp_path, content)
     with pytest.raises(Exception, match="Failed converting") as exc:
         SettingsReader.from_file(pyproject_toml, {"zmq.prefix": "/foo"})
-    assert not isinstance(exc.value, AttributeError)
+
+    def leaf_exceptions(error: BaseException) -> list[BaseException]:
+        children = getattr(error, "exceptions", None)
+        if not children:
+            return [error]
+        return [leaf for child in children for leaf in leaf_exceptions(child)]
+
+    leaves = leaf_exceptions(exc.value)
+    assert all(isinstance(err, TypeError) for err in leaves)
+    assert all("Expected" in str(err) for err in leaves)
 
 
 def test_minimum_version_gate_too_old(
