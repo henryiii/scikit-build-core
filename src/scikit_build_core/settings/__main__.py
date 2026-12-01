@@ -31,8 +31,13 @@ def _load_pyproject() -> dict[str, Any]:
         rich_error(
             "No {bold}pyproject.toml{normal} found in the current directory; run this from the root of a project."
         )
-    with path.open("rb") as f:
-        return tomllib.load(f)
+    try:
+        with path.open("rb") as f:
+            return tomllib.load(f)
+    except tomllib.TOMLDecodeError as err:
+        rich_error(
+            f"Could not parse {{bold}}pyproject.toml{{normal}}: {_brace_escape(str(err))}"
+        )
 
 
 def _brace_escape(text: str) -> str:

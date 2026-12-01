@@ -78,7 +78,10 @@ def _has_safe_metadata() -> bool:
     try:
         with open("pyproject.toml", "rb") as f:  # noqa: PTH123
             pyproject = tomllib.load(f)
-    except FileNotFoundError:
+    except (FileNotFoundError, tomllib.TOMLDecodeError):
+        # A missing file has no overrides, and a malformed one has none we can
+        # read. Both leave the hooks enabled; the caller that parses the file
+        # reports the syntax error.
         return True
 
     overrides = pyproject.get("tool", {}).get("scikit-build", {}).get("overrides", [])

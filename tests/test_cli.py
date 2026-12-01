@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from scikit_build_core.__main__ import main
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
 
 def test_cli_no_args(capsys: pytest.CaptureFixture[str]) -> None:
@@ -130,3 +130,28 @@ def test_cli_build_requires(
     main(["build", "requires", "--mode=sdist"])
     out, _ = capsys.readouterr()
     assert "scikit-build-core" in out
+
+
+def test_cli_settings_list_bad_pyproject(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (tmp_path / "pyproject.toml").write_text("[project\nname = 'test'\n")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        main(["settings", "list"])
+    assert exc.value.code == 7
+    err = _strip_ansi(capsys.readouterr().err)
+    assert "Could not parse pyproject.toml" in err
+    assert "Traceback" not in err
+
+
+def test_has_safe_metadata_bad_pyproject(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scikit_build_core.build import _has_safe_metadata
+
+    (tmp_path / "pyproject.toml").write_text("[project\nname = 'test'\n")
+    monkeypatch.chdir(tmp_path)
+    assert _has_safe_metadata() is True
