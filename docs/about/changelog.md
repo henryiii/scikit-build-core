@@ -1,5 +1,84 @@
 # Changelog
 
+## Version 1.2.0
+
+Several features were added to help packages avoid duplicating settings.
+Dynamic-metadata plugin settings can now be filled from declared config-settings
+through a `tool.scikit-build.config-setting` table in each
+`[[tool.dynamic-metadata]]` entry. The `format-keys` table lets you access
+values like `build-dir` in your formatted config strings. Variant support (PEP
+817 and friends) is synced with variantlib 0.2.3: a variant is selected only by
+the `variant-label` config setting and its properties are read from
+`[variant.variants]`, replacing the experimental `variant`, `variant-name`, and
+`null-variant` settings. Python 3.9 is dropped, so the minimum supported Python
+is now 3.10.
+
+Features:
+
+- Settings:
+  - `format-keys` for extra keys in the formatted fields, like `build-dir`, each
+    a literal string or a declared config-setting reference with a `default`. A
+    format key can shadow a built-in key. In #1637
+  - STATIC fields, like `generate` and `metadata`, can be set from entry-point
+    config as well as `pyproject.toml` in #1638
+- Metadata:
+  - A `tool.scikit-build.config-setting` table in a `[[tool.dynamic-metadata]]`
+    entry maps plugin settings to declared config-settings, and the plugin
+    receives the resolved value. Requires `minimum-version` 1.2 or unset in
+    #1632
+- Variants:
+  - Sync PEP 817 support with variantlib 0.2.3, which is now required, by
+    @CavRiley and @henryiii in #1627
+  - Select a variant only by the `variant-label` config setting, reading its
+    properties from `[variant.variants]`; remove the experimental `variant`,
+    `variant-name`, and `null-variant` settings, and reserve the `null` label
+    for the null variant in #1627
+  - Validate the selected properties against the provider plugins at build time,
+    including install-time `requires` providers, before writing `variant.json`
+    in #1627
+  - Report malformed providers and properties, and a missing `[variant]` table,
+    as clear errors in #1627
+- Drop Python 3.9 in #1611
+
+Fixes:
+
+- Settings:
+  - Report a nested option written as a scalar as the setting path, instead of a
+    string index error, by @qianeric-backup in #1646
+  - Pass the current config-settings to the `if.not` dispatch, so
+    `if.not.config-setting` works, by @qianeric-backup in #1644
+  - Exit with the setting name and the cause for an unknown or malformed
+    placeholder in `build-dir`, `editable.rebuild-dir`, or `build.requires` in
+    #1635
+- SDist:
+  - Skip the build-dir exclusion pattern when it has no literal text, so a
+    `build-dir` such as `{wheel_tag}` no longer excludes every source file in
+    #1634
+- Builder:
+  - Preserve FetchContent records across isolated builds, and clear the cache
+    when a recorded source or backend path is gone, by @burgholzer in #1636
+  - Sort `cmake.*` entry points for a deterministic search path order (#1630) by
+    @bdice in #1629
+
+Documentation:
+
+- Show how to redirect a vendored shared library into the package (#1625) in
+  #1626
+- Clarify the source and build paths coverage tools need for local CMake builds
+  by @businessdeveloper69 in #1633
+- Point the CMake language helpers to `build-system.requires` by @yqia03 in
+  #1645
+
+CI and testing:
+
+- Pin the 32-bit job to ubuntu-24.04 in #1628
+
+Internal:
+
+- Replace `override_only` with a `FieldScope` enum in #1638
+- Mark non-flat settings STATIC instead of checking types in #1639
+- Update pre-commit hooks in #1624
+
 ## Version 1.1.2
 
 This patch release adds a `ctypes` backend to `scikit-build init`. It builds a
