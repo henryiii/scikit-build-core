@@ -42,6 +42,9 @@ Features:
 
 Fixes:
 
+- CLI:
+  - Report a malformed `pyproject.toml` as a usage error, with the same exit
+    code as a missing one, instead of a traceback, by @qianeric-backup in #1648
 - Settings:
   - Report a nested option written as a scalar as the setting path, instead of a
     string index error, by @qianeric-backup in #1646
