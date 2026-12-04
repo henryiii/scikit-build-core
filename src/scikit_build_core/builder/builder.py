@@ -448,6 +448,7 @@ class Builder:
             self.config.env,
             abi3=(sabi == _SabiMode.ABI3),
             abi3t=(sabi == _SabiMode.ABI3T),
+            target_minor=sabi_minor,
         )
 
         # Allow CMakeLists to detect this is supposed to be a limited ABI build

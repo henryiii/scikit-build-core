@@ -237,19 +237,34 @@ def get_cmake_platform(env: Mapping[str, str] | None) -> str:
 
 
 def get_soabi(
-    env: Mapping[str, str], *, abi3: bool = False, abi3t: bool = False
+    env: Mapping[str, str],
+    *,
+    abi3: bool = False,
+    abi3t: bool = False,
+    target_minor: int | None = None,
 ) -> str:
-    if abi3t:
-        return "" if sysconfig.get_platform().startswith("win") else "abi3t"
-    if abi3:
-        return "" if sysconfig.get_platform().startswith("win") else "abi3"
+    stable_abi = ""
+    if abi3 or abi3t:
+        if sysconfig.get_platform().startswith("win"):
+            return ""
+        stable_abi = "abi3t" if abi3t else "abi3"
+        if target_minor is None:
+            # abi3t has a 3.15 floor even without wheel.py-api.
+            target_minor = 15 if abi3t else 0
+        if target_minor < 15:
+            return stable_abi
 
     # Cross-compile support
-    setuptools_ext_suffix = env.get("SETUPTOOLS_EXT_SUFFIX", "")
-    if setuptools_ext_suffix:
-        return setuptools_ext_suffix.rsplit(".", 1)[0].lstrip(".")
+    ext_suffix = env.get("SETUPTOOLS_EXT_SUFFIX") or sysconfig.get_config_var(
+        "EXT_SUFFIX"
+    )
 
-    ext_suffix = sysconfig.get_config_var("EXT_SUFFIX")
+    if stable_abi:
+        if isinstance(ext_suffix, str) and ext_suffix.endswith(".so"):
+            soabi_parts = ext_suffix.rsplit(".", 1)[0].lstrip(".").split("-", 2)
+            if len(soabi_parts) == 3 and soabi_parts[0] == "cpython" and soabi_parts[2]:
+                return f"{stable_abi}-{soabi_parts[2]}"
+        return stable_abi
 
     assert isinstance(ext_suffix, str)
     return ext_suffix.rsplit(".", 1)[0].lstrip(".")
