@@ -28,6 +28,7 @@ from scikit_build_core.builder.sysconfig import (
     _windows_lib_names,
     get_python_include_dir,
     get_python_library,
+    get_soabi,
 )
 from scikit_build_core.builder.wheel_tag import WheelTag
 from scikit_build_core.cmake import CMake, CMaker
@@ -510,6 +511,7 @@ def configure_builder_with_limited_api(
     py_api: str = "",
     cmake_version: str = "3.30",
 ) -> str:
+    monkeypatch.delenv("SETUPTOOLS_EXT_SUFFIX", raising=False)
     source_dir = tmp_path / "src"
     source_dir.mkdir()
 
@@ -642,7 +644,7 @@ def test_builder_limited_api_override_free_threaded(tmp_path, monkeypatch):
 
     cache = configure_builder_with_limited_api(tmp_path, monkeypatch, limited_api=True)
 
-    expected_soabi = "" if sysconfig.get_platform().startswith("win") else "abi3t"
+    expected_soabi = get_soabi({}, abi3t=True)
     assert "Development.SABIModule" in cache
     assert f"set(SKBUILD_SOABI [===[{expected_soabi}]===] CACHE STRING" in cache
     assert "set(Py_TARGET_ABI3T [===[1]===] CACHE STRING" in cache
@@ -680,7 +682,7 @@ def test_builder_limited_api_auto_free_threaded(tmp_path, monkeypatch):
         tmp_path, monkeypatch, limited_api=None, py_api="cp315t"
     )
 
-    expected_soabi = "" if sysconfig.get_platform().startswith("win") else "abi3t"
+    expected_soabi = get_soabi({}, abi3t=True, target_minor=15)
     assert "Development.SABIModule" in cache
     assert f"set(SKBUILD_SOABI [===[{expected_soabi}]===] CACHE STRING" in cache
     assert "set(Py_TARGET_ABI3T [===[1]===] CACHE STRING" in cache
@@ -705,6 +707,39 @@ def test_builder_py_api_gil_disabled_zero(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
+    ("py_api", "free_threaded", "platform_tag", "expected_soabi"),
+    [
+        ("cp314", False, "darwin", "abi3"),
+        ("cp315", False, "darwin", "abi3-darwin"),
+        ("cp316", False, "darwin", "abi3-darwin"),
+        ("cp315t", True, "darwin", "abi3t-darwin"),
+        ("cp315", False, "x86_64-linux-gnu", "abi3-x86_64-linux-gnu"),
+        ("cp315", False, "", "abi3"),
+    ],
+)
+def test_builder_stable_soabi(
+    tmp_path, monkeypatch, py_api, free_threaded, platform_tag, expected_soabi
+):
+    patch_cpython_runtime(monkeypatch)
+    monkeypatch.setattr(sys, "version_info", VersionInfo(3, 16))
+    monkeypatch.setattr(sysconfig, "get_platform", lambda: "posix")
+    ext_suffix = f".cpython-316{'t' if free_threaded else ''}"
+    if platform_tag:
+        ext_suffix += f"-{platform_tag}"
+    config = {"Py_GIL_DISABLED": free_threaded, "EXT_SUFFIX": ext_suffix + ".so"}
+    get_config_var = sysconfig.get_config_var
+    monkeypatch.setattr(
+        sysconfig, "get_config_var", lambda key: config.get(key, get_config_var(key))
+    )
+
+    cache = configure_builder_with_limited_api(
+        tmp_path, monkeypatch, limited_api=None, py_api=py_api
+    )
+
+    assert f"set(SKBUILD_SOABI [===[{expected_soabi}]===] CACHE STRING" in cache
+
+
+@pytest.mark.parametrize(
     ("gil", "soabi", "is_ft"),
     [("t", "abi3t", True), (None, "abi3", False)],
     ids=["free_threaded", "gil"],
@@ -724,7 +759,9 @@ def test_builder_combined_abi3_abi3t(tmp_path, monkeypatch, gil, soabi, is_ft):
         tmp_path, monkeypatch, limited_api=None, py_api="cp315.cp315t"
     )
 
-    expected_soabi = "" if sysconfig.get_platform().startswith("win") else soabi
+    expected_soabi = get_soabi(
+        {}, abi3=soabi == "abi3", abi3t=soabi == "abi3t", target_minor=15
+    )
     assert "Development.SABIModule" in cache
     assert f"set(SKBUILD_SOABI [===[{expected_soabi}]===] CACHE STRING" in cache
     assert "set(SKBUILD_SABI_VERSION [===[3.15]===] CACHE STRING" in cache
@@ -1129,21 +1166,24 @@ def test_wheel_tag_host_platform_override(monkeypatch):
 
 
 def test_get_soabi_abi3t(monkeypatch):
-    get_config_var = sysconfig.get_config_var
+    monkeypatch.setattr(sysconfig, "get_platform", lambda: "macosx-11.0-arm64")
     monkeypatch.setattr(
-        sysconfig,
-        "get_config_var",
-        lambda x: "t" if x == "Py_GIL_DISABLED" else get_config_var(x),
+        sysconfig, "get_config_var", lambda _: ".cpython-315t-darwin.so"
+    )
+    assert get_soabi({}, abi3t=True) == "abi3t-darwin"
+    assert get_soabi({}, abi3=True) == "abi3"
+    assert (
+        get_soabi(
+            {"SETUPTOOLS_EXT_SUFFIX": ".cpython-315-aarch64-linux-gnu.so"},
+            abi3=True,
+            target_minor=15,
+        )
+        == "abi3-aarch64-linux-gnu"
     )
 
-    from scikit_build_core.builder.sysconfig import get_soabi
-
-    assert get_soabi({}, abi3t=True) == (
-        "" if sysconfig.get_platform().startswith("win") else "abi3t"
-    )
-    assert get_soabi({}, abi3=True) == (
-        "" if sysconfig.get_platform().startswith("win") else "abi3"
-    )
+    monkeypatch.setattr(sysconfig, "get_platform", lambda: "win-arm64")
+    assert get_soabi({}, abi3t=True) == ""
+    assert get_soabi({}, abi3=True, target_minor=15) == ""
 
 
 @pytest.mark.parametrize(

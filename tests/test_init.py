@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.machinery
 import sys
 import sysconfig
 import zipfile
@@ -93,11 +94,16 @@ def test_init_abi3t_wheel_suffix(
 
     wheel = dist / build_wheel(str(dist))
     abi = "abi3t" if sysconfig.get_config_var("Py_GIL_DISABLED") else "abi3"
-    suffix = "dll" if sys.platform.startswith("cygwin") else "so"
-    # FindPython may choose a platform-qualified SOSABI on Python 3.15+.
-    # The template must apply scikit-build-core's selected suffix instead.
+    suffix = next(
+        (
+            suffix
+            for suffix in importlib.machinery.EXTENSION_SUFFIXES
+            if suffix.startswith((f".{abi}-", f".{abi}."))
+        ),
+        f".{abi}.dll",
+    )
     with zipfile.ZipFile(wheel) as archive:
-        assert f"my_pkg/_core.{abi}.{suffix}" in archive.namelist()
+        assert f"my_pkg/_core{suffix}" in archive.namelist()
 
     virtualenv.install(str(wheel))
     assert virtualenv.execute("import my_pkg; print(my_pkg.square(2))") == "4.0"
