@@ -9,16 +9,15 @@ through a `tool.scikit-build.config-setting` table in each
 values like `build-dir` in your formatted config strings. Experimental variant
 support (PEP 817 and friends) is synced with variantlib 0.2.3: a variant is
 selected only by the `variant-label` config setting and its properties are read
-from `[variant.variants]`, replacing the experimental `variant`,
-`variant-name`, and `null-variant` settings. The minimum supported Python is
-now 3.10.
+from `[variant.variants]`, replacing the experimental `variant`, `variant-name`,
+and `null-variant` settings. The minimum supported Python is now 3.10.
 
 Features:
 
 - Settings:
-  - `format-keys` for extra keys in the formatted fields, like `build-dir`,
-    each a literal string or a declared config-setting reference with a
-    `default` in #1637
+  - `format-keys` for extra keys in the formatted fields, like `build-dir`, each
+    a literal string or a declared config-setting reference with a `default` in
+    #1637
   - STATIC fields, like `generate` and `metadata`, can be set from entry-point
     config as well as `pyproject.toml` in #1638
 - Metadata:
