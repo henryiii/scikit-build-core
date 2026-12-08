@@ -3,8 +3,9 @@
 Support for editable installs is provided, with some caveats and configuration.
 Recommendations:
 
-- Use `--no-build-isolation` when doing an editable install is recommended; you
-  should preinstall your dependencies.
+- For editable installs, use `--no-build-isolation`. First install the build
+  dependencies listed in your project's `build-system.requires`, including the
+  required version of scikit-build-core.
 - Automatic rebuilds do not have the original isolated build dir (pip deletes
   it), so select a `build-dir` when using editable installs, especially if you
   also enable automatic rebuilds.
@@ -14,8 +15,8 @@ Resources (via `importlib.resources`) are supported and tested on all supported
 Python versions.
 
 ```console
-# Very experimental rebuild on initial import feature
-$ pip install --no-build-isolation -Ceditable.rebuild=true -Cbuild-dir=build -ve.
+$ pip install scikit-build-core  # Also install any other build dependencies.
+$ pip install --no-build-isolation -Ceditable.rebuild=true -Cbuild-dir=build -ve .
 ```
 
 The automatic rebuild-on-import feature (`editable.rebuild`) is still
@@ -139,6 +140,7 @@ by the automatic rebuild, and works for any importable name the install provides
 a persistent build directory, so install with a `build-dir` set:
 
 ```console
+$ pip install scikit-build-core  # Also install any other build dependencies.
 $ pip install --no-build-isolation -Cbuild-dir=build -ve .
 ```
 
