@@ -6,19 +6,19 @@ Several features were added to help packages avoid duplicating settings.
 Dynamic-metadata plugin settings can now be filled from declared config-settings
 through a `tool.scikit-build.config-setting` table in each
 `[[tool.dynamic-metadata]]` entry. The `format-keys` table lets you access
-values like `build-dir` in your formatted config strings. Variant support (PEP
-817 and friends) is synced with variantlib 0.2.3: a variant is selected only by
-the `variant-label` config setting and its properties are read from
-`[variant.variants]`, replacing the experimental `variant`, `variant-name`, and
-`null-variant` settings. Python 3.9 is dropped, so the minimum supported Python
-is now 3.10.
+values like `build-dir` in your formatted config strings. Experimental variant
+support (PEP 817 and friends) is synced with variantlib 0.2.3: a variant is
+selected only by the `variant-label` config setting and its properties are read
+from `[variant.variants]`, replacing the experimental `variant`,
+`variant-name`, and `null-variant` settings. The minimum supported Python is
+now 3.10.
 
 Features:
 
 - Settings:
-  - `format-keys` for extra keys in the formatted fields, like `build-dir`, each
-    a literal string or a declared config-setting reference with a `default`. A
-    format key can shadow a built-in key. In #1637
+  - `format-keys` for extra keys in the formatted fields, like `build-dir`,
+    each a literal string or a declared config-setting reference with a
+    `default` in #1637
   - STATIC fields, like `generate` and `metadata`, can be set from entry-point
     config as well as `pyproject.toml` in #1638
 - Metadata:
@@ -80,14 +80,12 @@ Documentation:
 
 CI and testing:
 
-- Update four GitHub Actions dependencies in #1649
 - Pin the 32-bit job to ubuntu-24.04 in #1628
 
 Internal:
 
 - Replace `override_only` with a `FieldScope` enum in #1638
 - Mark non-flat settings STATIC instead of checking types in #1639
-- Update pre-commit hooks in #1624
 
 ## Version 1.1.2
 
