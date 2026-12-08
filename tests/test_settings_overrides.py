@@ -621,6 +621,28 @@ def test_skbuild_overrides_no_if(
         SettingsReader.from_file(pyproject_toml)
 
 
+@pytest.mark.parametrize(
+    ("toml", "match"),
+    [
+        (
+            '[tool.scikit-build.overrides]\nif.platform-system = "darwin"\n',
+            r"'overrides' must be an array of tables",
+        ),
+        (
+            '[[tool.scikit-build.overrides]]\nif = "darwin"\n',
+            r"'if' override must be a table",
+        ),
+    ],
+    ids=["table", "if-string"],
+)
+def test_skbuild_overrides_wrong_shape(tmp_path: Path, toml: str, match: str):
+    pyproject_toml = tmp_path / "pyproject.toml"
+    pyproject_toml.write_text(toml + 'build-dir = "build-mac"\n', encoding="utf-8")
+
+    with pytest.raises(TypeError, match=match):
+        SettingsReader.from_file(pyproject_toml)
+
+
 def test_skbuild_overrides_empty_if(
     tmp_path: Path,
 ):

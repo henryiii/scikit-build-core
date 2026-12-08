@@ -155,3 +155,21 @@ def test_has_safe_metadata_bad_pyproject(
     (tmp_path / "pyproject.toml").write_text("[project\nname = 'test'\n")
     monkeypatch.chdir(tmp_path)
     assert _has_safe_metadata() is True
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        '[tool.scikit-build.overrides]\nif.platform-system = "darwin"\n',
+        '[[tool.scikit-build.overrides]]\nif = "darwin"\n',
+    ],
+    ids=["table", "if-string"],
+)
+def test_has_safe_metadata_malformed_overrides(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, overrides: str
+) -> None:
+    from scikit_build_core.build import _has_safe_metadata
+
+    (tmp_path / "pyproject.toml").write_text(overrides, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert _has_safe_metadata() is True

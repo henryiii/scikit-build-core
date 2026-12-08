@@ -404,7 +404,11 @@ def process_overrides(
 
     global_matched: set[str] = set()
     overridden_items: dict[str, OverrideRecord] = {}
-    for override in tool_skb.pop("overrides", []):
+    overrides = tool_skb.pop("overrides", [])
+    if not isinstance(overrides, list):
+        msg = "'overrides' must be an array of tables ([[overrides]]), not a table"
+        raise TypeError(msg)
+    for override in overrides:
         passed_any: dict[str, str] | None = None
         passed_all: dict[str, str] | None = None
         passed_not: dict[str, str] | None = None

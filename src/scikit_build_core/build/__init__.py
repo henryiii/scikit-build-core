@@ -85,8 +85,13 @@ def _has_safe_metadata() -> bool:
         return True
 
     overrides = pyproject.get("tool", {}).get("scikit-build", {}).get("overrides", [])
+    if not isinstance(overrides, list):
+        # Leave a non-array to the settings reader, which reports it.
+        return True
     for override in overrides:
         if_override = override.get("if", {})
+        if not isinstance(if_override, dict):
+            continue
         if "failed" in if_override or "failed" in if_override.get("any", {}):
             return False
 
