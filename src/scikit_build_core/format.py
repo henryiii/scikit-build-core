@@ -108,16 +108,23 @@ def _field_glob(field: TemplateField) -> str:
     return f"{{!{field.conversion}}}".format("*")
 
 
+# These characters have special meanings in gitignore patterns.
+_GITIGNORE_LITERAL_ESCAPES = str.maketrans({c: "\\" + c for c in "\\*?[]#! "})
+
+
 def template_glob(template: str, *, key: str) -> str:
     """
-    Make a glob from the ``key`` setting, with ``*`` for each placeholder.
+    Make a gitignore glob by escaping literal text and replacing placeholders.
 
     Without a format spec, the ``!r`` and ``!a`` conversions add their quotes
     around the ``*``. The index, attribute and format spec are not applied,
     because the result on the real value is not known.
     """
     try:
-        return "".join(f.literal + _field_glob(f) for f in template_fields(template))
+        return "".join(
+            f.literal.translate(_GITIGNORE_LITERAL_ESCAPES) + _field_glob(f)
+            for f in template_fields(template)
+        )
     except ValueError as err:
         rich_error("{key}: {err}", key=key, err=err)
 

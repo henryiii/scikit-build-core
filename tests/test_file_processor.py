@@ -608,6 +608,34 @@ def test_build_dir_exclusion(
 
 
 @pytest.mark.parametrize(
+    ("build_dir", "output", "source"),
+    [
+        ("build[win]", "build[win]/output.so", "buildw/source.py"),
+        (
+            "build[win]/{build_type}",
+            "build[win]/Release/output.so",
+            "buildw/Release/source.py",
+        ),
+        ("!build", "!build/output.so", "build/source.py"),
+        ("#build", "#build/output.so", "build/source.py"),
+    ],
+)
+def test_build_dir_exclusion_treats_directory_name_as_literal(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    build_dir: str,
+    output: str,
+    source: str,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    list(_mk_files(tmp_path, f"{output}\n{source}"))
+
+    assert set(each_unignored_file(Path(), build_dir=build_dir, mode="default")) == {
+        Path(source)
+    }
+
+
+@pytest.mark.parametrize(
     "build_dir",
     [
         "{wheel_tag}",
