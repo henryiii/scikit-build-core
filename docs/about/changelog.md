@@ -46,6 +46,8 @@ Fixes:
   - Report a malformed `pyproject.toml` as a usage error, with the same exit
     code as a missing one, instead of a traceback, by @qianeric-backup in #1648
 - Settings:
+  - Report clear errors when `tool.scikit-build.overrides` is a table or an
+    override's `if` value is not a table, by @owen-alderson in #1653
   - Report a nested option written as a scalar as the setting path, instead of a
     string index error, by @qianeric-backup in #1646
   - Pass the current config-settings to the `if.not` dispatch, so
@@ -54,10 +56,14 @@ Fixes:
     placeholder in `build-dir`, `editable.rebuild-dir`, or `build.requires` in
     #1635
 - SDist:
+  - Escape literal characters such as `[` and `]` in `build-dir` so the ignore
+    pattern matches the intended directory, by @romilp619 in #1652
   - Skip the build-dir exclusion pattern when it has no literal text, so a
     `build-dir` such as `{wheel_tag}` no longer excludes every source file in
     #1634
 - Builder:
+  - Use the target platform suffix for stable ABI extension names on platforms
+    that supply one when the minimum Python version is 3.15 or newer in #1651
   - Preserve FetchContent records across isolated builds, and clear the cache
     when a recorded source or backend path is gone, by @burgholzer in #1636
   - Sort `cmake.*` entry points for a deterministic search path order (#1630) by
@@ -74,6 +80,7 @@ Documentation:
 
 CI and testing:
 
+- Update four GitHub Actions dependencies in #1649
 - Pin the 32-bit job to ubuntu-24.04 in #1628
 
 Internal:
