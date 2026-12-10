@@ -413,6 +413,28 @@ def test_metadata_config_settings_invalid(
     assert match in err
 
 
+@pytest.mark.parametrize(
+    "toml",
+    [
+        '[tool.dynamic-metadata]\nprovider = "scikit-build-core"\nfield = "version"\n',
+        '[tool]\ndynamic-metadata = ["scikit-build-core"]\n',
+    ],
+    ids=["table", "array-of-strings"],
+)
+def test_dynamic_metadata_not_array_of_tables(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], toml: str
+):
+    pyproject_toml = tmp_path / "pyproject.toml"
+    pyproject_toml.write_text(
+        '[project]\nname = "pkg"\ndynamic = ["version"]\n\n' + toml,
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit):
+        SettingsReader.from_file(pyproject_toml)
+    _, err = capsys.readouterr()
+    assert "tool.dynamic-metadata must be an array of tables" in err
+
+
 def test_metadata_config_settings_project_table(
     metadata_project: Path,  # noqa: ARG001
     capsys: pytest.CaptureFixture[str],

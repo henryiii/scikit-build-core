@@ -437,6 +437,13 @@ class SettingsReader:
         self.dynamic_metadata: list[dict[str, Any]] = pyproject.get("tool", {}).get(
             "dynamic-metadata", []
         )
+        if not isinstance(self.dynamic_metadata, list) or not all(
+            isinstance(entry, dict) for entry in self.dynamic_metadata
+        ):
+            rich_error(
+                "tool.dynamic-metadata must be an array of tables"
+                " ([[tool.dynamic-metadata]])"
+            )
         metadata_mapping = resolve_metadata_config_settings(
             self.dynamic_metadata, self.custom_config_settings
         )
