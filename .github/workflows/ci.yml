@@ -133,6 +133,10 @@ jobs:
           - python-version: "3.15t"
             runs-on: ubuntu-latest
             cmake-version: "4.2.x"
+          # FindPython 4.5+ picks abi3t for abi3 builds on GIL-enabled 3.15
+          - python-version: "3.15"
+            runs-on: ubuntu-latest
+            cmake-version: "4.5.x"
           - python-version: "pypy-3.10"
             runs-on: macos-latest
             cmake-version: "4.1.x"

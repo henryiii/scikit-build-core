@@ -78,6 +78,34 @@ only works due to the way this variable is used when creating targets.
 
 :::
 
+<!-- prettier-ignore-start -->
+:::{warning}
+:name: sosabi-older-targets
+
+If you build on CPython 3.15+ for a Stable ABI version before 3.15 (such as
+`USE_SABI 3.10`), FindPython can select a filename suffix that CPython
+3.10-3.14 cannot import. FindPython before CMake 4.5 (and the FindPython
+backport in scikit-build-core) select a platform-tagged suffix, such as
+`.abi3-x86_64-linux-gnu.so`. CMake 4.5 selects `.abi3t.so`, also on a
+GIL-enabled interpreter. The wheel tag is correct (for example, `cp310-abi3`),
+so the wheel installs on older Python, but the import fails.
+
+To prevent this, set `Python_SOSABI` to the suffix scikit-build-core selected.
+Do this after `find_package(Python)` and before `python_add_library`.
+FindPython overwrites a value that you set before `find_package`, also a cache
+value.
+
+```cmake
+if(SKBUILD_SABI_VERSION AND SKBUILD_SOABI AND Python_SOSABI)
+  set(Python_SOSABI "${SKBUILD_SOABI}")
+endif()
+```
+
+For targets before 3.15, `${SKBUILD_SOABI}` is the bare `abi3` tag. The
+`scikit-build init --backend abi3` template includes this block.
+:::
+<!-- prettier-ignore-end -->
+
 :::{note}
 
 If you want to use the old, deprecated FindPythonInterp and FindPythonLibs

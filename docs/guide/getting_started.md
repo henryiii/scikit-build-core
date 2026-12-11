@@ -414,6 +414,10 @@ You'll want `WITH_SOABI` when you make the module. You'll also need to set the `
 argument to the minimum version to build with. This will also add a proper
 PRIVATE define of `Py_LIMITED_API` for you.
 
+The `Python_SOSABI` override keeps the extension importable on CPython versions
+before 3.15 when you build on CPython 3.15+; see
+[the warning about older targets](#sosabi-older-targets).
+
 ```{note}
 This will not support PyPy, so you'll want to provide an alternative if you
 support PyPy.
