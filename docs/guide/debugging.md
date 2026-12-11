@@ -20,10 +20,11 @@ which paths your tool needs and where the build recorded them.
   headers after the build, install the build dependencies in your own
   environment and disable isolation.
 
-For example, after installing the build dependencies, you can keep the sources,
-CMake output, and dependency headers available with an editable install:
+To keep the sources, CMake output, and dependency headers available, install the
+build dependencies from `build-system.requires`, then do an editable install:
 
 ```bash
+pip install scikit-build-core  # Also install any other build dependencies.
 pip install --no-build-isolation -Cbuild-dir=build -ve .
 ```
 
