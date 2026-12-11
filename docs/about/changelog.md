@@ -44,7 +44,16 @@ Fixes:
 - CLI:
   - Report a malformed `pyproject.toml` as a usage error, with the same exit
     code as a missing one, instead of a traceback, by @qianeric-backup in #1648
+- Init:
+  - Keep `abi3` template extensions importable on older Python by using the
+    Stable ABI tag where FindPython appends a platform suffix, by @Boulea7 in
+    #1650
 - Settings:
+  - Name the condition and show the value when an override's `if` table has an
+    invalid version specifier, regex, or non-string value, by @owen-alderson in
+    #1658
+  - Report `tool.dynamic-metadata` written as a table instead of an array of
+    tables, by @owen-alderson in #1659
   - Report clear errors when `tool.scikit-build.overrides` is a table or an
     override's `if` value is not a table, by @owen-alderson in #1653
   - Report a nested option written as a scalar as the setting path, instead of a
@@ -76,10 +85,16 @@ Documentation:
   by @businessdeveloper69 in #1633
 - Point the CMake language helpers to `build-system.requires` by @yqia03 in
   #1645
+- Show how to install build dependencies before editable installs with
+  `--no-build-isolation` (#1604) in #1654
+- Document the `Python_SOSABI` override for `abi3` builds on CPython 3.15+ by
+  @charmoniumQ in #1657
 
 CI and testing:
 
 - Pin the 32-bit job to ubuntu-24.04 in #1628
+- Require a bare `.abi3` suffix in the abi3 tests and add a GIL-enabled CPython
+  3.15 job with CMake 4.5, by @charmoniumQ in #1657
 
 Internal:
 
